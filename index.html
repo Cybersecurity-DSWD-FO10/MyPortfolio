@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reyniel M. Manungas — Cybersecurity & Web Developer</title>
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    :root{
+      --bg-900: #071026; /* deep navy */
+      --bg-800: #0f2740;
+      --accent: #36f0c6; /* bright teal */
+      --muted: #9fb0d1;
+      --card: rgba(255,255,255,0.04);
+      --glass: rgba(255,255,255,0.06);
+    }
+
+    /* Smooth theme transitions */
+    html,body{height:100%;}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;background:linear-gradient(180deg,var(--bg-900),var(--bg-800));color:#e6f1ff;}
+
+    /* subtle glass cards and focus ring */
+    .glass{background:var(--glass);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.04);}
+    .glass-strong{background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.06);}
+    .accent{color:var(--accent)}
+    .btn-accent{background:linear-gradient(90deg,#0ff0da,#36f0c6);color:#071026; transition: transform 0.2s ease, box-shadow 0.2s ease;}
+    .btn-accent:hover{transform: translateY(-2px); box-shadow: 0 4px 15px rgba(54, 240, 198, 0.2);}
+
+    /* accessible tiny text */
+    .muted{color:var(--muted)}
+
+    /* hero flourishes */
+    .fancy-underline{background:linear-gradient(90deg,transparent 60%, rgba(54,240,198,0.18) 0);background-size:100% 40%;background-repeat:no-repeat;background-position:0 95%;}
+
+    /* --- NEW ANIMATION STYLES --- */
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(0.165, 0.84, 0.44, 1),transform .8s cubic-bezier(0.165, 0.84, 0.44, 1)}
+    .reveal.visible{opacity:1;transform:none}
+    .reveal-child { transition-delay: var(--delay, 0ms); }
+
+    /* matrix canvas fixed behind content */
+    #matrix-bg{position:fixed;inset:0;z-index:0;pointer-events:none; opacity: 0.7;}
+
+    /* improved counter visuals */
+    .counter{font-variant-numeric:tabular-nums}
+
+    /* mobile nav backdrop */
+    #mobile-menu-container {
+        position: fixed;
+        top: 70px; /* Header height */
+        left: 0;
+        right: 0;
+        z-index: 45;
+        padding: 0 1.5rem;
+        opacity: 0;
+        transform: translateY(-20px) scale(0.98);
+        pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    #mobile-menu-container.open {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    /* --- NEW HOVER EFFECT --- */
+    .card-hover{transition: transform 0.3s ease, box-shadow 0.3s ease;}
+    .card-hover:hover{
+        transform:translateY(-8px);
+        box-shadow:0 16px 40px rgba(6,9,23,0.7), 0 0 20px rgba(54, 240, 198, 0.1);
+    }
+
+    /* accessibility tweaks for focus */
+    a:focus,button:focus{outline:3px solid rgba(54,240,198,0.18);outline-offset:3px}
+
+    @media (prefers-reduced-motion:reduce){
+      .reveal, .card-hover, .btn-accent, #mobile-menu-container {transition:none}
+    }
+  </style>
+</head>
+<body>
+  <!-- matrix canvas (drawn with JS) -->
+  <canvas id="matrix-bg" aria-hidden="true"></canvas>
+
+  <!-- Header -->
+  <header class="fixed inset-x-0 top-0 z-50 glass px-6 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-3 text-sm font-semibold">
+        <span class="w-10 h-10 rounded-md flex items-center justify-center bg-gradient-to-br from-white/10 to-white/6 ring-1 ring-white/6">RMM</span>
+        <span class="hidden sm:inline-block">Reyniel M. Manungas</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a href="#about" class="muted hover:accent transition-colors">About</a>
+        <a href="#experience" class="muted hover:accent transition-colors">Experience</a>
+        <a href="#portfolio" class="muted hover:accent transition-colors">Portfolio</a>
+        <a href="#certificates" class="muted hover:accent transition-colors">Certificates</a>
+        <a href="#contact" class="inline-flex items-center gap-2 px-4 py-2 rounded-md btn-accent shadow-md font-semibold">Contact <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i></a>
+      </nav>
+
+      <div class="md:hidden">
+        <button id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu-container" class="p-2 rounded-md glass">
+          <i id="menu-icon" class="fa-solid fa-bars"></i>
+          <span class="sr-only">Open menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile menu container (pop-in) -->
+  <div id="mobile-menu-container">
+    <div id="mobile-menu" class="p-4 space-y-2 glass-strong rounded-md shadow-2xl">
+      <a href="#about" class="block py-2 px-3 rounded-md hover:bg-white/5 transition-colors">About</a>
+      <a href="#experience" class="block py-2 px-3 rounded-md hover:bg-white/5 transition-colors">Experience</a>
+      <a href="#portfolio" class="block py-2 px-3 rounded-md hover:bg-white/5 transition-colors">Portfolio</a>
+      <a href="#certificates" class="block py-2 px-3 rounded-md hover:bg-white/5 transition-colors">Certificates</a>
+      <a href="#contact" class="block py-3 px-3 font-semibold btn-accent text-center rounded-md mt-2">Contact</a>
+    </div>
+  </div>
+
+  <main class="relative z-10 pt-28 max-w-6xl mx-auto px-6">
+    <!-- HERO -->
+    <section id="hero" class="min-h-[72vh] flex items-center">
+      <div class="w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 space-y-6 reveal">
+          <p class="text-sm font-medium accent reveal-child">Hello — my name is</p>
+          <h1 class="text-4xl md:text-6xl font-extrabold leading-tight reveal-child" style="--delay: 100ms;">Reyniel M. Manungas
+            <span class="block mt-2 text-2xl font-semibold muted">Cybersecurity Engineer & Web Developer</span>
+          </h1>
+
+          <p class="mt-4 text-base muted max-w-xl reveal-child" style="--delay: 200ms;">I design, build, and secure modern web applications. I combine best-practice engineering with pragmatic security to deliver products that are fast, reliable and safe at scale.</p>
+
+          <div class="mt-6 flex flex-wrap gap-4 reveal-child" style="--delay: 300ms;">
+            <a href="#portfolio" class="inline-flex items-center gap-3 px-5 py-3 rounded-md btn-accent font-semibold shadow-lg">See my work <i class="fa-solid fa-chevron-right text-xs"></i></a>
+            <a href="#contact" class="inline-flex items-center gap-2 px-4 py-3 rounded-md border border-white/10 glass hover:border-white/20 transition-colors">Let's talk <i class="fa-solid fa-envelope text-xs"></i></a>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 flex justify-center md:justify-end reveal" style="--delay: 200ms;">
+          <div class="relative w-64 h-64 md:w-80 md:h-80 rounded-2xl glass-strong overflow-hidden card-hover">
+            <img src="https://scontent.fbxu1-1.fna.fbcdn.net/v/t39.30808-6/509435256_719542334269771_4124047531112631981_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeH4zN7tMLWK3YJVYI7CQK7xz5zDd0aRmDfPnMN3RpGYNwmVfoEgKhugra-Lty9JUn9DcEbLhCrtgAH26XvYGn9f&_nc_ohc=w8ysgmRgMLcQ7kNvwHud1YF&_nc_oc=AdlUcKeVt3LHCGw2mTN-eJEpZs1s_dZtx5M0Fqj908B-eVds_9xJVt5Hz1lSr138KXc&_nc_zt=23&_nc_ht=scontent.fbxu1-1.fna&_nc_gid=jZmNtZMF-WlvLhqGOFR7OA&oh=00_AfXkFJedUYI9fllRU86-hjOKhETcHEkTvyvrb0vNDps3jQ&oe=689FA553" alt="Portrait of Reyniel M. Manungas" class="w-full h-full object-cover">
+            <div class="absolute bottom-4 left-4 p-3 rounded-md glass">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT + STATS -->
+    <section id="about" class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 reveal">
+      <article class="md:col-span-2 glass p-8 rounded-2xl">
+        <h2 class="text-2xl font-bold accent fancy-underline">About Me</h2>
+        <p class="mt-4 muted">I started curious about how things work — from networks to browsers — and turned that curiosity into a career securing and building web platforms. I bring practical security engineering to the whole software lifecycle, from design and development to CI/CD and incident response.</p>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-md glass text-center">
+            <div class="text-2xl font-bold counter" data-target="100">0</div>
+            <div class="text-xs muted">Websites & Apps</div>
+          </div>
+          <div class="p-4 rounded-md glass text-center">
+            <div class="text-2xl font-bold counter" data-target="5">0</div>
+            <div class="text-xs muted">Years Experience</div>
+          </div>
+          <div class="p-4 rounded-md glass text-center">
+            <div class="text-2xl font-bold counter" data-target="99">0</div>
+            <div class="text-xs muted">Satisfaction %</div>
+          </div>
+        </div>
+      </article>
+
+      <aside class="glass p-6 rounded-2xl flex flex-col gap-4">
+        <h3 class="text-lg font-semibold">Core Skills</h3>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 rounded-full text-xs glass">React</span>
+          <span class="px-3 py-1 rounded-full text-xs glass">Node.js</span>
+          <span class="px-3 py-1 rounded-full text-xs glass">AppSheet</span>
+          <span class="px-3 py-1 rounded-full text-xs glass">Apps Script</span>
+          <span class="px-3 py-1 rounded-full text-xs glass">GCP</span>
+          <span class="px-3 py-1 rounded-full text-xs glass">Cybersecurity</span>
+          <span class="px-3 py-1 rounded-full text-xs glass">Python</span>
+          <span class="px-3 py-1 rounded-full text-xs glass">Docker</span>
+        </div>
+        <div>
+          <h4 class="text-sm muted">Contact</h4>
+          <a href="mailto:reynielmanungas14@gmail.com" class="mt-2 inline-block font-medium hover:accent transition-colors">reynielmanungas14@gmail.com</a>
+          <a href="" class="mt-2 inline-block font-medium hover:accent transition-colors">0977 257 7246</a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" class="mt-20 reveal">
+      <h2 class="text-2xl font-bold accent text-center">Work Experience</h2>
+      <div class="mt-8 max-w-4xl mx-auto">
+        <div class="relative pl-8 sm:pl-10 py-6 group">
+          <div class="absolute top-0 left-3 h-full w-px bg-white/10"></div>
+          <div class="absolute top-8 left-0 w-6 h-6 rounded-full btn-accent ring-8 ring-[var(--bg-800)] flex items-center justify-center text-xs"> <i class="fa-solid fa-briefcase"></i></div>
+
+          <div class="ml-8 md:ml-10 glass p-6 rounded-md card-hover">
+            <div class="text-sm muted">2023 — Present</div>
+            <h3 class="mt-1 font-semibold text-lg">Programmer & Cybersecurity Officer</h3>
+            <p class="muted font-medium">DSWD Region 10 · Masterson Ave, Cagayan de Oro City</p>
+            <ul class="mt-3 list-disc list-inside muted space-y-1 text-sm">
+              <li>Developed and maintained internal web applications to improve operational efficiency.</li>
+              <li>Implemented monitoring & security controls to protect sensitive systems.</li>
+              <li>Conducted regular vulnerability assessments and awareness training.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section id="portfolio" class="mt-20 reveal">
+      <h2 class="text-2xl font-bold accent text-center">Selected Projects</h2>
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- card -->
+        <article class="glass rounded-xl overflow-hidden card-hover reveal-child">
+          <img src="https://placehold.co/600x360/0f2740/36f0c6?text=E-commerce" alt="E-commerce project preview" class="w-full h-40 object-cover">
+          <div class="p-5">
+            <h3 class="font-semibold">E-commerce Platform</h3>
+            <p class="mt-2 muted text-sm">Secure full-stack e-commerce built with modern frameworks and a payments integration.</p>
+            <div class="mt-3 flex gap-2 flex-wrap">
+              <span class="px-2 py-1 text-xs glass">React</span>
+              <span class="px-2 py-1 text-xs glass">Node.js</span>
+              <span class="px-2 py-1 text-xs glass">MongoDB</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass rounded-xl overflow-hidden card-hover reveal-child" style="--delay: 150ms;">
+          <img src="https://placehold.co/600x360/0f2740/36f0c6?text=AppSheet" alt="AppSheet inventory project" class="w-full h-40 object-cover">
+          <div class="p-5">
+            <h3 class="font-semibold">Inventory Management App</h3>
+            <p class="mt-2 muted text-sm">No-code/low-code AppSheet solution integrated with Google Sheets and automation flows.</p>
+            <div class="mt-3 flex gap-2 flex-wrap">
+              <span class="px-2 py-1 text-xs glass">AppSheet</span>
+              <span class="px-2 py-1 text-xs glass">Google Sheets</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass rounded-xl overflow-hidden card-hover reveal-child" style="--delay: 300ms;">
+          <img src="https://placehold.co/600x360/0f2740/36f0c6?text=AppsScript" alt="Apps script automation" class="w-full h-40 object-cover">
+          <div class="p-5">
+            <h3 class="font-semibold">Automated Reporting System</h3>
+            <p class="mt-2 muted text-sm">Automation with Google Apps Script to gather data and create scheduled reports.</p>
+            <div class="mt-3 flex gap-2 flex-wrap">
+              <span class="px-2 py-1 text-xs glass">Apps Script</span>
+              <span class="px-2 py-1 text-xs glass">Gmail API</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- CERTIFICATES -->
+    <section id="certificates" class="mt-20 reveal">
+        <h2 class="text-2xl font-bold accent text-center">Certificates & Credentials</h2>
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Certificate 1 -->
+            <div class="glass p-5 rounded-lg card-hover reveal-child">
+                <div class="flex items-start gap-4">
+                    <i class="fa-solid fa-code text-2xl accent mt-1"></i>
+                    <div>
+                        <div class="font-semibold">Full Stack Developer</div>
+                        <div class="text-xs muted mt-1">Certified expertise in front-end & back-end development.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Certificate 2 -->
+            <div class="glass p-5 rounded-lg card-hover reveal-child" style="--delay: 100ms;">
+                <div class="flex items-start gap-4">
+                    <i class="fa-solid fa-shield-halved text-2xl accent mt-1"></i>
+                    <div>
+                        <div class="font-semibold">Certified Cybersecurity Analyst</div>
+                        <div class="text-xs muted mt-1">Skills in vulnerability assessment and mitigation.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Certificate 3 -->
+            <div class="glass p-5 rounded-lg card-hover reveal-child" style="--delay: 200ms;">
+                <div class="flex items-start gap-4">
+                    <i class="fa-brands fa-google text-2xl accent mt-1"></i>
+                    <div>
+                        <div class="font-semibold">Google Cloud Fundamentals</div>
+                        <div class="text-xs muted mt-1">Foundational knowledge on GCP services and security.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Certificate 4 (NEW) -->
+            <div class="glass p-5 rounded-lg card-hover reveal-child" style="--delay: 300ms;">
+                <div class="flex items-start gap-4">
+                    <i class="fa-solid fa-table-cells-large text-2xl accent mt-1"></i>
+                    <div>
+                        <div class="font-semibold">Google AppSheet Professional</div>
+                        <div class="text-xs muted mt-1">Building and deploying powerful no-code applications.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Certificate 5 (NEW) -->
+            <div class="glass p-5 rounded-lg card-hover reveal-child" style="--delay: 400ms;">
+                <div class="flex items-start gap-4">
+                    <i class="fa-solid fa-bolt text-2xl accent mt-1"></i>
+                    <div>
+                        <div class="font-semibold">Google Apps Script Developer</div>
+                        <div class="text-xs muted mt-1">Automating workflows across the Google Workspace ecosystem.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Certificate 6 (NEW) -->
+            <div class="glass p-5 rounded-lg card-hover reveal-child" style="--delay: 500ms;">
+                <div class="flex items-start gap-4">
+                    <i class="fa-brands fa-python text-2xl accent mt-1"></i>
+                    <div>
+                        <div class="font-semibold">Google IT Automation with Python</div>
+                        <div class="text-xs muted mt-1">Proficiency in Python for system administration and automation.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="mt-20 text-center reveal">
+      <div class="glass p-10 rounded-2xl max-w-3xl mx-auto">
+        <h2 class="text-2xl font-bold accent">Get in touch</h2>
+        <p class="muted mt-3">Open to freelance projects and collaborations. Let's build something secure and beautiful.</p>
+        <a href="https://www.facebook.com/rmmanungas" class="mt-6 inline-flex items-center gap-3 px-6 py-3 btn-accent rounded-md font-semibold">Say hello <i class="fa-solid fa-paper-plane"></i></a>
+      </div>
+    </section>
+
+    <footer class="mt-20 py-12 text-center muted text-sm">
+      <div>© 2024 Reyniel M. Manungas · Designed & Built with care in Cagayan de Oro City</div>
+    </footer>
+  </main>
+
+  <script>
+    // --- REFINED MOBILE MENU LOGIC ---
+    const menuToggle = document.getElementById('menu-toggle');
+    const menuContainer = document.getElementById('mobile-menu-container');
+    const menuIcon = document.getElementById('menu-icon');
+    const mobileNavLinks = document.querySelectorAll('#mobile-menu a');
+
+    function toggleMenu() {
+        const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+        menuToggle.setAttribute('aria-expanded', String(!isExpanded));
+        menuContainer.classList.toggle('open');
+        menuIcon.classList.toggle('fa-bars');
+        menuIcon.classList.toggle('fa-xmark');
+    }
+    menuToggle?.addEventListener('click', toggleMenu);
+    // Close menu when a link is clicked
+    mobileNavLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (menuContainer.classList.contains('open')) {
+                toggleMenu();
+            }
+        });
+    });
+
+
+    // --- REFINED INTERSECTION OBSERVER ---
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if(e.isIntersecting) {
+                e.target.classList.add('visible');
+                // Stagger children if any
+                const children = e.target.querySelectorAll('.reveal-child');
+                children.forEach((child, index) => {
+                    const delay = child.style.getPropertyValue('--delay') || `${index * 100}ms`;
+                    child.style.transitionDelay = delay;
+                });
+                observer.unobserve(e.target); // Animate only once
+            }
+        });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+
+    // --- UNCHANGED ANIMATED COUNTERS ---
+    function animateNumber(el, to, duration = 1600){
+        const start = performance.now();
+        const from = 0;
+        const easeOutCubic = t => (--t)*t*t+1; // Easing function
+        function step(ts){
+            const p = Math.min(1, (ts - start) / duration);
+            const easedProgress = easeOutCubic(p);
+            el.textContent = Math.floor(from + (to - from) * easedProgress);
+            if(p < 1) requestAnimationFrame(step);
+            else {
+                if(to >= 90) el.textContent = to + '%';
+                else el.textContent = to + (to>10?'+':'');
+            }
+        }
+        requestAnimationFrame(step);
+    }
+    const statsObserver = new IntersectionObserver((entries,obs) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting){
+                entry.target.querySelectorAll('.counter').forEach(el => {
+                    const t = Number(el.dataset.target || 0);
+                    animateNumber(el, t);
+                });
+                obs.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.4 });
+    const about = document.getElementById('about');
+    if(about) statsObserver.observe(about);
+
+
+    // --- REFINED MATRIX BACKGROUND ---
+    (function(){
+      const canvas = document.getElementById('matrix-bg');
+      if(!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = innerWidth;
+      let h = canvas.height = innerHeight;
+      const size = 14;
+      let cols = Math.floor(w/size) + 1;
+      let drops = new Array(cols).fill(0).map(() => Math.random()*h);
+
+      function resize(){
+          w = canvas.width = innerWidth;
+          h = canvas.height = innerHeight;
+          cols = Math.floor(w/size) + 1;
+          drops = new Array(cols).fill(0).map(() => Math.random()*h);
+      }
+      addEventListener('resize', resize);
+
+      let lastTime = 0;
+      const fps = 24; // Lower FPS for a less frantic feel
+      const nextFrame = 1000 / fps;
+      let timer = 0;
+
+      function draw(timestamp){
+          const deltaTime = timestamp - lastTime;
+          lastTime = timestamp;
+
+          if (timer > nextFrame) {
+              ctx.fillStyle = 'rgba(7,16,38,0.1)'; // Slower fade
+              ctx.fillRect(0,0,w,h);
+              ctx.fillStyle = 'rgba(54,240,198,0.8)';
+              ctx.font = size + 'px monospace';
+              for(let i=0;i<drops.length;i++){
+                  const ch = Math.random() > 0.5 ? '1' : '0';
+                  ctx.fillText(ch, i*size, drops[i]);
+                  drops[i] += size;
+                  if(drops[i] > h && Math.random() > 0.98) drops[i] = 0;
+              }
+              timer = 0;
+          } else {
+              timer += deltaTime;
+          }
+          requestAnimationFrame(draw);
+      }
+      draw(0);
+    })();
+  </script>
+</body>
+</html>
